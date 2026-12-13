@@ -1,0 +1,54 @@
+# Dependency update PRs (copy to .github/dependabot.yml). Every PR runs CI and is reviewed like
+# any change; merging does not deploy. Conventions: automation/dependabot/README.md.
+# Optional ecosystems are commented with a "#<name>#" prefix; adopt.py --ci <stack> enables the
+# matching block. Keep only the ecosystems this repository uses, one entry per manifest directory.
+# cooldown: don't propose releases younger than N days (supply-chain safety).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    commit-message: { prefix: "ci", include: scope }
+    groups:
+      actions: { patterns: ["*"] }
+
+#npm#  - package-ecosystem: npm # also covers pnpm and yarn lockfiles
+#npm#    directory: /
+#npm#    schedule: { interval: weekly, day: monday }
+#npm#    cooldown: { default-days: 3, semver-major-days: 14 }
+#npm#    open-pull-requests-limit: 5
+#npm#    commit-message: { prefix: "chore", prefix-development: "chore", include: scope }
+#npm#    groups:
+#npm#      minor-and-patch: { update-types: [minor, patch] }
+#npm#    ignore:
+#npm#      # Majors that must move together with a runtime or SDK upgrade, done in a dedicated PR:
+#npm#      - dependency-name: "@types/node"
+#npm#        update-types: ["version-update:semver-major"]
+
+#pip#  - package-ecosystem: pip # also covers uv/poetry lockfiles (pyproject.toml)
+#pip#    directory: /
+#pip#    schedule: { interval: weekly, day: monday }
+#pip#    cooldown: { default-days: 3, semver-major-days: 14 }
+#pip#    open-pull-requests-limit: 5
+#pip#    commit-message: { prefix: "chore", include: scope }
+#pip#    groups:
+#pip#      minor-and-patch: { update-types: [minor, patch] }
+
+#docker#  - package-ecosystem: docker
+#docker#    directory: /
+#docker#    schedule: { interval: weekly, day: monday }
+#docker#    cooldown: { default-days: 7 }
+#docker#    commit-message: { prefix: "build", include: scope }
+
+#gomod#  - package-ecosystem: gomod
+#gomod#    directory: /
+#gomod#    schedule: { interval: weekly, day: monday }
+#gomod#    cooldown: { default-days: 3 }
+#gomod#    groups:
+#gomod#      minor-and-patch: { update-types: [minor, patch] }
+
+#terraform#  - package-ecosystem: terraform
+#terraform#    directory: /infra
+#terraform#    schedule: { interval: weekly, day: monday }
+#terraform#    cooldown: { default-days: 7 }

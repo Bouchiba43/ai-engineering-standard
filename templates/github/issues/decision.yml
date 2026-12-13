@@ -1,0 +1,41 @@
+name: Decision needed
+description: A question a human must decide before work can continue (may lead to an ADR).
+title: "Decision: <question>"
+labels: ["decision-needed"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: The decision, phrased so it can be answered.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and evidence
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options with consequences
+      value: |
+        | Option | Consequences | Cost | Reversible? |
+        |---|---|---|---|
+        | | | | |
+    validations:
+      required: true
+  - type: textarea
+    id: recommendation
+    attributes:
+      label: Recommendation
+  - type: textarea
+    id: blocks
+    attributes:
+      label: Blocks
+      description: "Issues waiting on this decision (#N)."
+  - type: input
+    id: due
+    attributes:
+      label: Needed by (date)

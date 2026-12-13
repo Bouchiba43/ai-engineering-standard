@@ -1,0 +1,13 @@
+# Copy to scripts/ci/smoke-checks.txt and adapt. Format:
+# name | METHOD | /path | expected_status | body_regex | header_regex | json_body
+# Keep every check read-only: GETs, or writes that are invalid and rejected before storage.
+
+Health body                  | GET  | /healthz                 | 200 | "status" *: *"ok"
+Readiness (database)         | GET  | /readyz                  | 200 | "status" *: *"ok"
+Home page                    | GET  | /                        | 200 | <title>
+HSTS on the home page        | GET  | /                        | 200 |                  | ^strict-transport-security: *max-age=[0-9]+
+CSP enforced (not report-only) | GET | /                       | 200 |                  | ^content-security-policy:
+Private API requires auth    | GET  | /api/v1/me               | 401
+Private API not cacheable    | GET  | /api/v1/me               | 401 |                  | ^cache-control:.*no-store
+Unknown API path is JSON 404 | GET  | /api/smoke-test-unknown  | 404 | ^\{
+Invalid write is rejected    | POST | /api/v1/signups          | 400 |                  |       | {"email":"not-an-email"}

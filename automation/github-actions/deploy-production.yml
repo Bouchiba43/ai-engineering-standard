@@ -1,0 +1,51 @@
+# Manual production deploy. Merging to main does not deploy; an allowed deployer runs this.
+#   gh workflow run deploy-production.yml --ref main -f confirm=production            # deploy main
+#   gh workflow run deploy-production.yml --ref main -f confirm=production -f ref=<sha>   # rollback
+name: Deploy — production
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: Type "production" to confirm
+        required: true
+      ref:
+        description: "Commit SHA or tag to deploy (default: main). Use the last good SHA to roll back."
+        required: false
+        default: main
+
+permissions: {}
+
+# Never two production deploys at once; never cancel one in progress.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  confirm:
+    name: Confirm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Check the confirmation and branch
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          [[ "$CONFIRM" == "production" ]] || { echo "::error::Type 'production' to confirm."; exit 1; }
+          # The workflow definition itself must come from main, even when deploying an older SHA.
+          [[ "$REF_NAME" == "main" ]] || { echo "::error::Run this workflow from main (--ref main)."; exit 1; }
+
+  deploy:
+    needs: confirm
+    permissions:
+      contents: read
+      id-token: write
+      issues: write # only the smoke-failure-issue job of the reusable workflow uses it
+    uses: ./.github/workflows/_deploy.yml
+    with:
+      environment: production
+      ref: ${{ inputs.ref }}
+      url: ${{ vars.PRODUCTION_URL }}
+    secrets: inherit

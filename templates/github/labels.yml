@@ -1,0 +1,35 @@
+# Labels created by scripts/create-labels.sh (idempotent: creates or updates).
+# name | color (hex, no #) | description
+- { name: "type:feature",         color: "1d76db", description: "New capability" }
+- { name: "type:bug",             color: "d73a4a", description: "Something is broken" }
+- { name: "type:refactor",        color: "c5def5", description: "Internal change without behaviour change" }
+- { name: "type:security",        color: "b60205", description: "Security control or fix" }
+- { name: "type:testing",         color: "bfd4f2", description: "Tests and test infrastructure" }
+- { name: "type:documentation",   color: "0075ca", description: "Docs only" }
+- { name: "type:infrastructure",  color: "5319e7", description: "CI/CD, IaC, environments" }
+- { name: "type:architecture",    color: "3e4b9e", description: "ADR or architectural change" }
+- { name: "type:chore",           color: "ededed", description: "Maintenance" }
+- { name: "priority:P0",          color: "b60205", description: "Now: users blocked or data/money at risk" }
+- { name: "priority:P1",          color: "d93f0b", description: "Next" }
+- { name: "priority:P2",          color: "fbca04", description: "Soon" }
+- { name: "priority:P3",          color: "c2e0c6", description: "Someday" }
+- { name: "size:XS",              color: "ededed", description: "< 1 hour" }
+- { name: "size:S",               color: "ededed", description: "< half a day" }
+- { name: "size:M",               color: "ededed", description: "~1 day" }
+- { name: "size:L",               color: "ededed", description: "2-3 days" }
+- { name: "size:XL",              color: "ededed", description: "Too big: split before starting" }
+- { name: "E1-breaking-change",   color: "b60205", description: "Breaks a public contract: needs approval" }
+- { name: "E2-money",             color: "b60205", description: "Money or financial logic: needs approval" }
+- { name: "E3-client-compat",     color: "b60205", description: "Client/app version compatibility: needs approval" }
+- { name: "E4-destructive-migration", color: "b60205", description: "Destructive or contract migration: needs approval" }
+- { name: "E5-security-sensitive", color: "b60205", description: "Auth, IAM, secrets, CI permissions, personal data flows: security review" }
+- { name: "decision-needed",      color: "f9d0c4", description: "A human must decide before work continues" }
+- { name: "blocked",              color: "000000", description: "Waiting on another issue or external party" }
+- { name: "needs:design",         color: "d4c5f9", description: "Needs UX/architecture design first" }
+- { name: "ready",                color: "0e8a16", description: "Approved, blockers closed: can be implemented" }
+- { name: "in progress",          color: "fef2c0", description: "Someone is working on it" }
+- { name: "security",             color: "b60205", description: "Security finding or task" }
+- { name: "smoke-test-failure",   color: "d93f0b", description: "Opened automatically by a failed post-deploy smoke test" }
+- { name: "scheduled-job-failure", color: "d93f0b", description: "Opened automatically by a failed scheduled job" }
+- { name: "dependencies",         color: "0366d6", description: "Dependency updates" }
+- { name: "risk",                 color: "fbca04", description: "Entry in the risk register" }

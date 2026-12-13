@@ -1,0 +1,23 @@
+# Review routing for sensitive paths. GitHub requests a review from the owner on every PR
+# touching them. Enforcement ("require review from Code Owners") needs branch protection or a
+# ruleset, which depends on the GitHub plan for private repositories.
+# adopt.py --owner fills in the owner placeholder below. Later lines win for overlapping patterns.
+
+# CI/CD, infrastructure and repository governance
+/.github/                 @OWNER
+/infra/                   @OWNER
+
+# Architecture decisions and agent instructions
+/docs/adr/                @OWNER
+/CLAUDE.md                @OWNER
+/AGENTS.md                @OWNER
+/.claude/                 @OWNER
+
+# Security and privacy documents
+/docs/security/           @OWNER
+/docs/privacy/            @OWNER
+/docs/runbooks/           @OWNER
+
+# Add per project: API contract, database schema and migrations, auth middleware, e.g.
+# /api/openapi.yaml       @OWNER
+# /db/migrations/         @OWNER

@@ -1,0 +1,117 @@
+# Post-deploy smoke test for platforms that deploy outside GitHub Actions (they report a
+# deployment_status to GitHub, e.g. Vercel, Netlify, Render), plus manual and scheduled runs.
+# If you deploy with deploy-reusable.yml, the smoke test is already part of it.
+# On failure: opens (or comments on) one issue per environment and commit, with the run link,
+# the failing checks and the end of the log.
+name: Post-deploy smoke test
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Base URL to test
+        required: true
+      environment:
+        description: Environment name (for the issue title)
+        required: true
+        default: production
+  # Optional synthetic monitoring of production:
+  # schedule:
+  #   - cron: "*/30 * * * *"
+
+permissions: {}
+
+jobs:
+  smoke:
+    name: Smoke test
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      outcome: ${{ steps.smoke.outcome }}
+      url: ${{ steps.target.outputs.url }}
+      environment: ${{ steps.target.outputs.environment }}
+      sha: ${{ steps.target.outputs.sha }}
+    steps:
+      - name: Resolve target
+        id: target
+        env:
+          EVENT: ${{ github.event_name }}
+          DEPLOY_URL: ${{ github.event.deployment_status.environment_url }}
+          DEPLOY_ENV: ${{ github.event.deployment.environment }}
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_ENV: ${{ inputs.environment }}
+          SCHEDULE_URL: ${{ vars.PRODUCTION_URL }}
+        run: |
+          case "$EVENT" in
+            deployment_status) url=$DEPLOY_URL; env=$DEPLOY_ENV; sha=$DEPLOY_SHA ;;
+            workflow_dispatch) url=$INPUT_URL;  env=$INPUT_ENV;  sha=$GITHUB_SHA ;;
+            *)                 url=$SCHEDULE_URL; env=production; sha=$GITHUB_SHA ;;
+          esac
+          [[ "$url" =~ ^https?:// ]] || { echo "::error::No valid URL to test ('$url')."; exit 1; }
+          { echo "url=$url"; echo "environment=$env"; echo "sha=$sha"; } >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the smoke test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+
+      - name: Run the smoke test
+        id: smoke
+        continue-on-error: true
+        shell: bash # -eo pipefail: the tee must not hide a failing smoke test
+        env:
+          URL: ${{ steps.target.outputs.url }}
+          SMOKE_FAILURES_FILE: ${{ runner.temp }}/smoke-failures.txt
+        run: bash scripts/ci/smoke-test.sh "$URL" 180 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+
+      - name: Keep the smoke log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-log
+          path: |
+            ${{ runner.temp }}/smoke.log
+            ${{ runner.temp }}/smoke-failures.txt
+          if-no-files-found: ignore
+          overwrite: true # a re-run of the job replaces the log
+          retention-days: 30
+
+  report:
+    name: Open or update the failure issue
+    needs: smoke
+    if: always() && needs.smoke.outputs.outcome == 'failure'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: smoke-log
+          path: ${{ runner.temp }}/smoke
+      - name: Report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          KIND: smoke
+          ENVIRONMENT: ${{ needs.smoke.outputs.environment }}
+          SHA: ${{ needs.smoke.outputs.sha }}
+          URL: ${{ needs.smoke.outputs.url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DETAILS_FILE: ${{ runner.temp }}/smoke/smoke-failures.txt
+          LOG_FILE: ${{ runner.temp }}/smoke/smoke.log
+        run: bash scripts/ci/report-failure.sh
+
+      - name: Fail the run so it shows red
+        run: exit 1

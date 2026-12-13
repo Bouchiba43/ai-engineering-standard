@@ -1,0 +1,35 @@
+# Checks that a PR follows the template: it references an issue and states a rollback.
+# Stack-independent; adopt.py installs it in every project.
+name: PR checks
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    name: PR description follows the template
+    if: github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check issue reference and rollback section
+        env:
+          # Untrusted input: passed through env, never interpolated into the script.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          status=0
+          if ! grep -qiE '(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?) #[0-9]+' <<<"$PR_BODY"; then
+            echo "::error::The PR description must reference its issue (e.g. 'Closes #42')."
+            status=1
+          fi
+          rollback=$(awk 'tolower($0) ~ /^## +rollback/ {f=1; next} /^## / {f=0} f' <<<"$PR_BODY" \
+            | sed -e 's/<!--.*-->//g' | tr -d '[:space:]')
+          if [[ -z "$rollback" ]]; then
+            echo "::error::The '## Rollback' section is empty. Say how to undo the change (or 'Revert the PR; no data or schema impact')."
+            status=1
+          fi
+          exit "$status"

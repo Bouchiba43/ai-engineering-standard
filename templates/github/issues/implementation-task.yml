@@ -1,0 +1,85 @@
+name: Implementation task
+description: One PR-sized, actionable step from the approved roadmap.
+title: "<area>: <what will be true when this is done>"
+labels: ["type:feature"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write for a reader (human or agent) with **no access to the planning conversation**. One issue = one branch = one PR. Size XL must be split.
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Why this is needed; link the roadmap phase, ADRs and related issues.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What to change. Name files/modules when known; say what to reuse.
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What must not be changed in this issue (it goes to other issues).
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Testable statements. Each one maps to a check in Validation.
+      placeholder: |
+        - [ ] Given …, when …, then …
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies
+      description: "Blocked by #N (must be closed first); decisions needed; external prerequisites (accounts, data)."
+      value: |
+        Blocked by: none
+    validations:
+      required: true
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation commands
+      description: Exact commands or steps that prove the acceptance criteria.
+      render: bash
+    validations:
+      required: true
+  - type: textarea
+    id: rollback
+    attributes:
+      label: Rollback notes
+      description: How to undo after release; what does not roll back (data, messages, migrations).
+    validations:
+      required: true
+  - type: checkboxes
+    id: escalations
+    attributes:
+      label: Escalations (add the matching labels; each needs human approval of the approach)
+      options:
+        - label: E1 breaking change to a public contract
+        - label: E2 money or financial logic
+        - label: E3 client/app version compatibility
+        - label: E4 destructive or contract migration
+        - label: E5 security-sensitive (auth, IAM, secrets, CI permissions, personal data flows)
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: ["XS (< 1h)", "S (< half a day)", "M (~1 day)", "L (2–3 days)", "XL (split it)"]
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Responsible role / agent
+      description: "e.g. orchestrator + data-agent review"

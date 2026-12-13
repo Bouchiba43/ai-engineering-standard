@@ -1,0 +1,104 @@
+# CI template for Node.js projects (npm shown; for pnpm use `pnpm install --frozen-lockfile`
+# after `corepack enable`, and `pnpm audit --prod --audit-level high`).
+# Copy to .github/workflows/ci.yml and replace each command with the project's real script.
+# Do not use `--if-present` on required checks: a missing script must fail, not pass silently.
+# The job is named `verify` so a ruleset can require the status check "verify".
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Throwaway database for integration tests. Remove if the project has no database.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app -d app_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      # Points only at the CI service container above, never at a shared database.
+      DATABASE_URL: postgres://app:app@localhost:5432/app_test
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Lint workflows (actionlint)
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12 -color
+
+      - name: Lint shell scripts
+        run: |
+          mapfile -t scripts < <(git ls-files '*.sh')
+          if (( ${#scripts[@]} )); then shellcheck --severity=warning "${scripts[@]}"; fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install (frozen lockfile)
+        run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Dependency audit (fails on high/critical)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Generated code is in sync with the contract
+        run: |
+          npm run codegen
+          git diff --exit-code
+
+      - name: Migrations apply to an empty database, twice (second run is a no-op)
+        run: |
+          npm run db:migrate
+          npm run db:migrate
+
+      - name: Unit and integration tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Docs link check
+        run: npm run check:docs
+
+      - name: Upload test reports (on failure)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            coverage/
+            test-results/
+            playwright-report/
+          if-no-files-found: ignore
+          retention-days: 14

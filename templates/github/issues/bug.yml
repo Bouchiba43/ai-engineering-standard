@@ -1,0 +1,47 @@
+name: Bug report
+description: Something does not work as documented or expected.
+title: "Bug: <symptom>"
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "**Never paste secrets, tokens or personal data.** Security vulnerabilities: use private reporting (see SECURITY.md)."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. … 2. … 3. …"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Environment and version
+      description: "environment (production/staging/local), commit SHA or app version, browser/device"
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Logs (redacted), request ids, screenshots, workflow run URL.
+      render: text
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Impact
+      options: ["P0 users blocked / data or money at risk", "P1 major feature broken", "P2 workaround exists", "P3 cosmetic"]
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Acceptance criteria for the fix
+      value: |
+        - [ ] Regression test reproduces the bug and passes with the fix

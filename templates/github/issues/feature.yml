@@ -1,0 +1,30 @@
+name: Feature request
+description: A new capability or change in behaviour, before it is planned into tasks.
+title: "Feature: <user-visible capability>"
+labels: ["type:feature", "needs:design"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and users
+      description: Who needs this and why? What do they do today? Evidence (feedback, data).
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Desired outcome
+      description: What is true for the user when this exists? How will we measure it?
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Constraints and non-goals
+  - type: textarea
+    id: risks
+    attributes:
+      label: Known risks (security, data, money, compatibility)
+  - type: markdown
+    attributes:
+      value: The roadmap process turns this into implementation tasks; don't start coding from a feature request.
